@@ -23,38 +23,49 @@ end
 local function publish(content, ns)
   ns = ns or config.default_ns
 
-  local payload = vim.json.encode({ content = content, ns = ns })
+  -- The API takes the namespace as a query parameter; the body carries only content.
+  local payload = vim.json.encode({ content = content })
   local cmd = {
     "curl",
-    "-sfL",
+    "-sS",
     "-X", "POST",
     "-H", "Content-Type: application/json",
-    "-d", payload,
-    config.endpoint,
+    "-w", "\n%{http_code}",
+    "--data-binary", payload,
+    ("%s?ns=%s"):format(config.endpoint, vim.uri_encode(ns)),
   }
 
   local result = vim.fn.system(cmd)
 
   if vim.v.shell_error ~= 0 then
-    vim.notify("Failed to publish to brewpage: " .. result, vim.log.levels.ERROR)
+    vim.notify("Failed to reach brewpage: " .. result, vim.log.levels.ERROR)
     return nil
   end
 
-  local ok, response = pcall(vim.json.decode, result)
+  -- curl appends the status code on its own trailing line via -w
+  local body, status = result:match("^(.*)\n(%d+)%s*$")
+  local ok, response = pcall(vim.json.decode, body or "")
+
+  if status ~= "200" and status ~= "201" then
+    local detail = ok and response.message or vim.trim(result)
+    vim.notify(("brewpage returned HTTP %s: %s"):format(status or "?", detail), vim.log.levels.ERROR)
+    return nil
+  end
+
   if not ok then
     vim.notify("Failed to parse brewpage response", vim.log.levels.ERROR)
     return nil
   end
 
-  if response.shortId and response.ns then
-    last_url = ("https://brewpage.app/%s/%s"):format(response.ns, response.shortId)
-    vim.fn.setreg("+", last_url)
-    vim.notify(("Published to: %s"):format(last_url), vim.log.levels.INFO)
-    return last_url
-  else
+  if not response.link then
     vim.notify("Invalid response from brewpage", vim.log.levels.ERROR)
     return nil
   end
+
+  last_url = response.link
+  vim.fn.setreg("+", last_url)
+  vim.notify(("Published to: %s"):format(last_url), vim.log.levels.INFO)
+  return last_url
 end
 
 --- Publish current buffer to brewpage
