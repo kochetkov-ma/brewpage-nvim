@@ -74,4 +74,4 @@ vim.keymap.set("n", "<leader>bc", brewpage.copy_last_url, { noremap = true, sile
 
 ## License
 
-MIT © Maxim Kochetkov 2026
+MIT © Maksim Kochetkov 2026
