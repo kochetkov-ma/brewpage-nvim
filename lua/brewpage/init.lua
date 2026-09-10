@@ -69,19 +69,21 @@ local function publish(content, ns)
 end
 
 --- Publish current buffer to brewpage
+---@return string? url Published page URL, or nil on failure
 function M.publish_buffer()
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, true)
   local content = table.concat(lines, "\n")
-  publish(content)
+  return publish(content)
 end
 
 --- Publish selection (line1, line2 are 1-indexed, inclusive)
 ---@param line1 integer First line of range
 ---@param line2 integer Last line of range
+---@return string? url Published page URL, or nil on failure
 function M.publish_selection(line1, line2)
   local lines = vim.api.nvim_buf_get_lines(0, line1 - 1, line2, true)
   local content = table.concat(lines, "\n")
-  publish(content)
+  return publish(content)
 end
 
 --- Copy last published URL to clipboard
