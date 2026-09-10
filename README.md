@@ -46,6 +46,9 @@ require("brewpage").setup()
 - `:BrewPagePublishSelection` — Publish visual selection (or line range with `:line1,line2BrewPagePublishSelection`)
 - `:BrewPageCopyURL` — Copy last published URL to clipboard
 
+A successful publish reports the page URL and copies it to the `+` register, so
+`:BrewPageCopyURL` is only needed to recover it later.
+
 ### Configuration
 
 ```lua
