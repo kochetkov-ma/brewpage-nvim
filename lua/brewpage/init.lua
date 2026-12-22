@@ -8,6 +8,8 @@ local config = {
 }
 
 local last_url = nil
+-- Key to the last page: memory only, never shown.
+local last_manage_url = nil
 
 --- Setup brewpage configuration
 ---@param opts? table Configuration options
@@ -67,9 +69,11 @@ local function publish(content, ns)
   end
 
   last_url = response.link
+  last_manage_url = response.manageUrl
   vim.fn.setreg("+", last_url)
   local access = response.listed == true and "public, listed in the gallery" or "unlisted link"
-  vim.notify(("Published (%s): %s"):format(access, last_url), vim.log.levels.INFO)
+  local hint = last_manage_url and " (edit or delete: :BrewPageCopyManageURL)" or ""
+  vim.notify(("Published (%s): %s%s"):format(access, last_url, hint), vim.log.levels.INFO)
   return last_url
 end
 
@@ -98,6 +102,16 @@ function M.copy_last_url()
     vim.notify(("Copied: %s"):format(last_url), vim.log.levels.INFO)
   else
     vim.notify("No URL published yet", vim.log.levels.WARN)
+  end
+end
+
+--- Copy the private management link of the last published page to clipboard
+function M.copy_manage_url()
+  if last_manage_url then
+    vim.fn.setreg("+", last_manage_url)
+    vim.notify("Copied the management link. Keep it private.", vim.log.levels.INFO)
+  else
+    vim.notify("No management link for the last published page", vim.log.levels.WARN)
   end
 end
 

@@ -22,3 +22,7 @@ end, {
 vim.api.nvim_create_user_command("BrewPageCopyURL", function()
   brewpage.copy_last_url()
 end, { desc = "Copy last published brewpage URL to clipboard" })
+
+vim.api.nvim_create_user_command("BrewPageCopyManageURL", function()
+  brewpage.copy_manage_url()
+end, { desc = "Copy the private management link of the last published brewpage page" })

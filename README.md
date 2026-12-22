@@ -8,7 +8,7 @@ Neovim plugin to publish buffer and selection content to [brewpage.app](https://
 ```lua
 {
   "kochetkov-ma/brewpage-nvim",
-  cmd = { "BrewPagePublish", "BrewPagePublishSelection", "BrewPageCopyURL" },
+  cmd = { "BrewPagePublish", "BrewPagePublishSelection", "BrewPageCopyURL", "BrewPageCopyManageURL" },
   config = function()
     require("brewpage").setup()
   end,
@@ -42,6 +42,7 @@ require("brewpage").setup()
 - `:BrewPagePublish` — Publish entire current buffer
 - `:BrewPagePublishSelection` — Publish visual selection (or line range with `:line1,line2BrewPagePublishSelection`)
 - `:BrewPageCopyURL` — Copy last published URL to clipboard
+- `:BrewPageCopyManageURL` — Copy the management link of the last published page: open it in a browser to edit or delete the page. Keep it private, anyone who has it can do the same. The plugin holds it in memory only, so copy it before you quit Neovim or publish another page.
 
 A successful publish reports the page URL and copies it to the `+` register, so
 `:BrewPageCopyURL` is only needed to recover it later.
