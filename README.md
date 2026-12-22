@@ -10,10 +10,7 @@ Neovim plugin to publish buffer and selection content to [brewpage.app](https://
   "kochetkov-ma/brewpage-nvim",
   cmd = { "BrewPagePublish", "BrewPagePublishSelection", "BrewPageCopyURL" },
   config = function()
-    require("brewpage").setup({
-      endpoint = "https://brewpage.app/api/html",
-      default_ns = "public",
-    })
+    require("brewpage").setup()
   end,
 }
 ```
@@ -49,12 +46,16 @@ require("brewpage").setup()
 A successful publish reports the page URL and copies it to the `+` register, so
 `:BrewPageCopyURL` is only needed to recover it later.
 
+### Who can see a page
+
+Pages are unlisted by default: only people with the link can open them. To list your pages in the public BrewPage gallery, where anyone and search engines can find them, set `default_ns = "public"`. The message after each publish says which one you got.
+
 ### Configuration
 
 ```lua
 require("brewpage").setup({
   endpoint = "https://brewpage.app/api/html",  -- brewpage API endpoint
-  default_ns = "public",                        -- default namespace
+  -- default_ns = "public",                     -- list pages in the public gallery (default: unlisted)
 })
 ```
 
@@ -63,13 +64,13 @@ require("brewpage").setup({
 ```lua
 local brewpage = require("brewpage")
 vim.keymap.set("n", "<leader>bp", brewpage.publish_buffer, { noremap = true, silent = true })
-vim.keymap.set("v", "<leader>bp", function() vim.cmd.BrewPagePublishSelection() end, { noremap = true, silent = true })
+vim.keymap.set("v", "<leader>bp", ":BrewPagePublishSelection<CR>", { noremap = true, silent = true })
 vim.keymap.set("n", "<leader>bc", brewpage.copy_last_url, { noremap = true, silent = true })
 ```
 
 ## Requirements
 
-- Neovim ≥ 0.10 (for `vim.json.encode`)
+- Neovim ≥ 0.10 (for `vim.uri_encode`)
 - `curl` available in `$PATH`
 
 ## License

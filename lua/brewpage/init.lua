@@ -2,9 +2,9 @@
 
 local M = {}
 
+-- default_ns is unset: pages get an unlisted link; "public" lists them in the public gallery.
 local config = {
   endpoint = "https://brewpage.app/api/html",
-  default_ns = "public",
 }
 
 local last_url = nil
@@ -23,7 +23,11 @@ end
 local function publish(content, ns)
   ns = ns or config.default_ns
 
-  -- The API takes the namespace as a query parameter; the body carries only content.
+  -- The API takes the namespace as a query parameter; without one the page is unlisted.
+  local url = config.endpoint
+  if ns then
+    url = ("%s?ns=%s"):format(url, vim.uri_encode(ns))
+  end
   local payload = vim.json.encode({ content = content })
   local cmd = {
     "curl",
@@ -32,7 +36,7 @@ local function publish(content, ns)
     "-H", "Content-Type: application/json",
     "-w", "\n%{http_code}",
     "--data-binary", payload,
-    ("%s?ns=%s"):format(config.endpoint, vim.uri_encode(ns)),
+    url,
   }
 
   local result = vim.fn.system(cmd)
@@ -64,7 +68,8 @@ local function publish(content, ns)
 
   last_url = response.link
   vim.fn.setreg("+", last_url)
-  vim.notify(("Published to: %s"):format(last_url), vim.log.levels.INFO)
+  local access = response.listed == true and "public, listed in the gallery" or "unlisted link"
+  vim.notify(("Published (%s): %s"):format(access, last_url), vim.log.levels.INFO)
   return last_url
 end
 
